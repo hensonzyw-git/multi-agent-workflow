@@ -1,0 +1,71 @@
+# Multi-Agent Workflow (v1)
+
+把"一个目标"变成"已验收的代码"的监督式自治流水线。你给目标，Claude Code 作为
+**编排中枢（Orchestrator）**做拆解、调度专职子 Agent，并在三个关键节点停下来等你拍板。
+
+> 设计原则：**单一事实源 + 固定人工闸门**。不是"给目标就消失等结果"，而是
+> "一个编排者 + 几个 human-in-the-loop checkpoint"。
+
+## 为什么是这个形态
+
+把流程拆到底层，瓶颈不在"能不能生成多个 Agent"，而在三个约束：
+
+1. **上下文在每次交接处丢失** → 用 `spec.md` 做单一事实源，每个子 Agent 冷启动时注入它。
+2. **判断/品味无法外包** → PRD 是否抓对需求、设计审美、真机手感，这些设成人工闸门。
+3. **误差在自主链条里累积** → 闸门把误差挡在上游，避免下游白做。
+
+## 流水线
+
+```
+你给目标
+   ↓
+[Orchestrator]  ← Claude Code 本体，维护 spec.md，拆解 + 调度 + 注入上下文
+   ↓ spawn 专职子 Agent
+[prd-writer]  → 【GATE 1｜你确认 PRD】← 投入产出比最高的闸门
+[designer]    → 【GATE 2｜你扫一眼设计】
+[coder] ‖ [reviewer] ‖ [tester]   ← 编码/审查/测试迭代循环
+   ↓
+【GATE 3｜真机验收】← 仍是你
+```
+
+`‖` = 可并行/交替迭代。
+
+## 目录结构
+
+```
+Multi-agent-workflow/
+├── README.md                  # 本文件
+├── CLAUDE.md                  # Orchestrator 的行为定义（核心）
+├── .claude/agents/            # 五个专职子 Agent 的提示词
+│   ├── prd-writer.md
+│   ├── designer.md
+│   ├── coder.md
+│   ├── reviewer.md
+│   └── tester.md
+├── templates/
+│   ├── spec.template.md       # 单一事实源模板
+│   └── decision-log.template.md
+└── projects/                  # 每个目标一个文件夹，spec 活在这里
+    └── <slug>/spec.md
+```
+
+## 怎么用
+
+1. 在本仓库目录打开 `claude`。
+2. 直接说目标，例如：「目标：给 show trace tool 加一个按 tag 过滤的视图」。
+3. Orchestrator 会：建 `projects/<slug>/`、拷出 `spec.md`、逐阶段推进，在每个
+   GATE 停下来问你。
+4. 你在 GATE 处确认 / 打回。打回时说清"哪里不对"，它会带着反馈重跑该阶段。
+
+## Codex diversity gate（v1 手动）
+
+本机暂无 `codex` CLI，且跨厂商自动编排会牺牲顺滑度。v1 把 Codex 作为**手动第二意见**：
+在 GATE 1（PRD）和编码完成后，你可以把 `spec.md` / diff 丢给 Codex 让它挑毛病，
+不同模型互相 catch bug——这是你同时用两家的真正价值。v2 再考虑把
+`codex exec` 接成自动并行节点。
+
+## 路线图
+
+- **v1（当前）**：全程 Claude Code 子 Agent 跑通；Codex 手动 diversity gate。
+- **v2**：装 `codex` CLI，把它接成自动的并行 review/测试节点。
+- **v3**：如需无人值守/定时触发，迁到 API（订阅的速率限制会成为瓶颈）。

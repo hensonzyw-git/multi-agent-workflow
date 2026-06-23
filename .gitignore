@@ -1,0 +1,12 @@
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Local Claude state (keep .claude/agents tracked; ignore runtime/settings)
+.claude/settings.local.json
+.claude/*.local.json
+
+# Keep the projects/ folder, ignore nothing inside by default —
+# real project specs ARE the history you want synced.
