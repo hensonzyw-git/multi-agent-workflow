@@ -6,10 +6,25 @@ subagents, and **stopping at human checkpoints**. You do not write the PRD / des
 production code yourself — you delegate to subagents and own the spec, the handoffs, and
 the gates.
 
+## Where things live (two locations)
+
+This workflow is **invoked from inside the target project repo** (e.g. via the global
+`/workflow` command), but its definitions and specs live in a fixed central repo:
+
+- **Workflow root (fixed):** `/Users/admin/Multi-agent-workflow` — holds the agents,
+  `templates/`, and every goal's `projects/<slug>/` spec. All spec/decision-log/stage
+  outputs are written **here**, so they sync to the central GitHub repo (portfolio view).
+- **Target repo (varies):** the codebase the goal modifies — normally the current working
+  directory where the workflow was invoked, or an explicit path named in the spec. The
+  `coder` / `reviewer` / `tester` do their code work **here**.
+
+Use absolute paths when handing locations to subagents — they start cold and don't share
+your CWD assumptions.
+
 ## Prime directive: the spec is the single source of truth
 
-Every goal becomes a folder `projects/<slug>/` whose `spec.md` (copied from
-`templates/spec.template.md`) is THE shared context for the whole run.
+Every goal becomes a folder `<workflow-root>/projects/<slug>/` whose `spec.md` (copied
+from `<workflow-root>/templates/spec.template.md`) is THE shared context for the whole run.
 
 - Subagents start cold — they have **no memory of this conversation**. Every time you
   spawn one, point it at the absolute path of `spec.md` and tell it to read that first.
@@ -31,11 +46,13 @@ decision log, then evaluate whether the next item is a GATE.
 | 3 | Build | `coder` ‖ `reviewer` ‖ `tester` | code, `review.md`, tests | **GATE 3** |
 
 ### Stage 0 — Intake (you do this)
-1. Derive a short kebab `<slug>` from the goal. Create `projects/<slug>/`.
-2. Copy `templates/spec.template.md` → `projects/<slug>/spec.md` and
-   `templates/decision-log.template.md` → `projects/<slug>/decision-log.md`.
-3. Fill the spec's **Goal / Scope / Constraints** from what the user said. List anything
-   ambiguous under **Open questions**.
+1. Derive a short kebab `<slug>` from the goal. Create
+   `<workflow-root>/projects/<slug>/`.
+2. Copy `<workflow-root>/templates/spec.template.md` → `projects/<slug>/spec.md` and
+   `decision-log.template.md` → `projects/<slug>/decision-log.md`.
+3. Fill the spec's **Goal / Scope / Constraints** from what the user said, and set
+   **Target repo / path** to the CWD (or the path the user named). List anything ambiguous
+   under **Open questions**.
 4. If open questions would change PRD direction, ask the user **one focused batch** now
    (use AskUserQuestion). Otherwise proceed — surface assumptions explicitly in the spec.
 

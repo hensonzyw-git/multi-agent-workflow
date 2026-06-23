@@ -49,13 +49,29 @@ Multi-agent-workflow/
     └── <slug>/spec.md
 ```
 
-## 怎么用
+## 怎么用（Model C：在项目里跑，定义从固定路径取）
 
-1. 在本仓库目录打开 `claude`。
-2. 直接说目标，例如：「目标：给 show trace tool 加一个按 tag 过滤的视图」。
-3. Orchestrator 会：建 `projects/<slug>/`、拷出 `spec.md`、逐阶段推进，在每个
-   GATE 停下来问你。
-4. 你在 GATE 处确认 / 打回。打回时说清"哪里不对"，它会带着反馈重跑该阶段。
+一次性安装（已完成）：五个 Agent 软链接到全局 `~/.claude/agents/`，全局命令
+`~/.claude/commands/workflow.md`。源文件仍在本仓库，改一处全局生效。
+
+日常用法：
+
+1. **在你的真实项目仓库里**打开 `claude`（当前目录就是要改的代码）。
+2. 运行 `/workflow 目标：给 show trace tool 加一个按 tag 过滤的视图`。
+3. Orchestrator 会读固定路径的 playbook，把 `spec.md` 写进
+   `/Users/admin/Multi-agent-workflow/projects/<slug>/`（同步到 GitHub），
+   代码工作留在你当前项目目录，逐阶段推进并在每个 GATE 停下问你。
+4. GATE 处确认 / 打回。打回时说清"哪里不对"，它带着反馈重跑该阶段。
+
+**两个位置：** 代码 = 你的项目仓库（当前目录）；spec/定义 = 固定的本仓库。
+想把某个目标的 spec 改存到目标仓库里，在 spec 里改 **Target repo / path** 即可。
+
+### 安装到一台新机器
+
+```bash
+git clone https://github.com/hensonzyw-git/multi-agent-workflow.git
+cd multi-agent-workflow && bash install.sh
+```
 
 ## Codex diversity gate（v1 手动）
 
