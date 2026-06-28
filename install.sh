@@ -29,8 +29,9 @@ instructions:
 
     $WF/CLAUDE.md
 
-The specialist subagents (\`prd-writer\`, \`designer\`, \`coder\`, \`reviewer\`, \`tester\`) are
-installed globally and available via the Agent tool.
+The specialist agents (\`prd-writer\`, \`designer\`, \`coder\`, \`reviewer\`, \`tester\`) are
+installed globally and available via Claude Code's Agent tool. In Codex, use the same
+agent prompt files with Codex sub-agents.
 
 **Step 2 — set the two locations.**
 - **Target repo (where code is built):** the current working directory where this command
